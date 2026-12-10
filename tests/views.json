@@ -1,0 +1,198 @@
+{
+  "name": "what shows in Otake: a line of status, the account, and who a file is shared with",
+  "state": {
+    "links": [
+      {
+        "id": "l1",
+        "folder": "Drive",
+        "remote": {
+          "id": "F1",
+          "name": "Team"
+        }
+      }
+    ],
+    "tree:l1": {
+      "chunks": 1,
+      "folders": {
+        "": "F1"
+      }
+    },
+    "entries:l1:0": [
+      {
+        "id": "A1",
+        "path": "a.md",
+        "version": "m1",
+        "sha256": "s1",
+        "size": 5,
+        "modified": 0,
+        "read_only": false
+      }
+    ],
+    "account": "nst@example.com",
+    "cursor:l1": "100"
+  },
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress),storageQuota(limit,usage)",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "emailAddress": "nst@example.com"
+          },
+          "storageQuota": {
+            "limit": "16106127360",
+            "usage": "1610612736"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=webViewLink%2Cpermissions%28displayName%2CemailAddress%2Crole%2Ctype%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "webViewLink": "https://drive.google.com/file/d/A1/view",
+          "permissions": [
+            {
+              "type": "user",
+              "role": "owner",
+              "emailAddress": "nst@example.com"
+            },
+            {
+              "type": "user",
+              "role": "writer",
+              "emailAddress": "ana@example.com"
+            },
+            {
+              "type": "anyone",
+              "role": "reader"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "view.render",
+      "params": {
+        "view": "status"
+      },
+      "answer": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Google Drive: 1 files in 1 linked folders, as nst@example.com."
+          }
+        ]
+      }
+    },
+    {
+      "method": "view.render",
+      "params": {
+        "view": "account"
+      },
+      "answer": {
+        "title": "Google Drive account",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Signed in as nst@example.com."
+          },
+          {
+            "type": "stats",
+            "items": [
+              {
+                "label": "Used",
+                "value": "1.5 GB"
+              },
+              {
+                "label": "Of",
+                "value": "15.0 GB"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "id": "reread",
+            "label": "Read the linked folders again"
+          }
+        ]
+      }
+    },
+    {
+      "method": "view.action",
+      "params": {
+        "view": "account",
+        "action": "reread"
+      },
+      "answer": {
+        "message": "The next sync reads the linked folders again."
+      }
+    },
+    {
+      "method": "view.render",
+      "params": {
+        "view": "sharing",
+        "path": "Drive/a.md"
+      },
+      "answer": {
+        "blocks": [
+          {
+            "type": "table",
+            "columns": [
+              "Who",
+              "Access"
+            ],
+            "rows": [
+              [
+                "nst@example.com",
+                "owner"
+              ],
+              [
+                "ana@example.com",
+                "can edit"
+              ],
+              [
+                "Anyone with the link",
+                "can view"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "It opens at https://drive.google.com/file/d/A1/view"
+          }
+        ]
+      }
+    },
+    {
+      "method": "view.render",
+      "params": {
+        "view": "sharing",
+        "path": "Elsewhere/x.md"
+      },
+      "answer": {
+        "blocks": [
+          {
+            "type": "text"
+          }
+        ]
+      }
+    }
+  ]
+}

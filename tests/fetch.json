@@ -1,0 +1,211 @@
+{
+  "name": "a file is downloaded as it is, a document of Google's as a Word file",
+  "lent": {
+    "blob": "",
+    "doc": "",
+    "big": ""
+  },
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?alt=media&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "hello"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/D1/export?mimeType=application%2Fvnd.openxmlformats-officedocument.wordprocessingml.document",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "a docx"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/D2/export?mimeType=application%2Fvnd.openxmlformats-officedocument.wordprocessingml.document",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "message": "This file is too large to be exported.",
+            "errors": [
+              {
+                "reason": "exportSizeLimitExceeded"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A9?alt=media&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "message": "Invalid Credentials",
+            "errors": [
+              {
+                "reason": "authError"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A8?alt=media&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "message": "Rate limit exceeded",
+            "errors": [
+              {
+                "reason": "userRateLimitExceeded"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.fetch",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A1",
+          "path": "a.md",
+          "version": "m1"
+        },
+        "to": "@blob"
+      }
+    },
+    {
+      "method": "connector.fetch",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "D1",
+          "path": "Plan.docx",
+          "version": "2026-12-09T10:30:00.000Z",
+          "read_only": true
+        },
+        "to": "@doc"
+      }
+    },
+    {
+      "method": "connector.fetch",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "D2",
+          "path": "Huge.docx",
+          "version": "2026-12-09T10:30:00.000Z",
+          "read_only": true
+        },
+        "to": "@big"
+      },
+      "error": "invalid"
+    },
+    {
+      "method": "connector.fetch",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A9",
+          "path": "x.md",
+          "version": "m"
+        },
+        "to": "@big"
+      },
+      "error": "unavailable"
+    },
+    {
+      "method": "connector.fetch",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A8",
+          "path": "y.md",
+          "version": "m"
+        },
+        "to": "@big"
+      },
+      "error": "unavailable"
+    }
+  ],
+  "after": {
+    "lent": {
+      "blob": "hello",
+      "doc": "a docx",
+      "big": ""
+    }
+  }
+}

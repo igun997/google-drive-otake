@@ -1,0 +1,220 @@
+{
+  "name": "the agent searches Drive and reads who a file is shared with; sharing is a change a person applies",
+  "state": {
+    "links": [
+      {
+        "id": "l1",
+        "folder": "Drive",
+        "remote": {
+          "id": "F1",
+          "name": "Team"
+        }
+      }
+    ],
+    "tree:l1": {
+      "chunks": 1,
+      "folders": {
+        "": "F1"
+      }
+    },
+    "entries:l1:0": [
+      {
+        "id": "A1",
+        "path": "a.md",
+        "version": "m1",
+        "sha256": "s1",
+        "size": 5,
+        "modified": 0,
+        "read_only": false
+      }
+    ]
+  },
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%28fullText%20contains%20%27q3%20plan%27%20or%20name%20contains%20%27q3%20plan%27%29%20and%20trashed%20%3D%20false&fields=files%28id%2Cname%2CmimeType%2CmodifiedTime%2CwebViewLink%29&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "D1",
+              "name": "Q3 plan",
+              "mimeType": "application/vnd.google-apps.document",
+              "modifiedTime": "2026-12-09T10:30:00.000Z",
+              "webViewLink": "https://docs.google.com/document/d/D1/edit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=webViewLink%2Cpermissions%28displayName%2CemailAddress%2Crole%2Ctype%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "webViewLink": "https://drive.google.com/file/d/A1/view",
+          "permissions": [
+            {
+              "type": "user",
+              "role": "owner",
+              "emailAddress": "nst@example.com"
+            },
+            {
+              "type": "user",
+              "role": "writer",
+              "emailAddress": "ana@example.com"
+            },
+            {
+              "type": "anyone",
+              "role": "reader"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files/A1/permissions?supportsAllDrives=true&sendNotificationEmail=true&fields=id",
+        "body": {
+          "type": "user",
+          "role": "writer",
+          "emailAddress": "ana@example.com"
+        },
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "body": {
+          "id": "P1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "displayName": "Nisa",
+            "emailAddress": "nst@example.com"
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "describe",
+      "answer": {
+        "tools": [
+          {
+            "name": "search",
+            "changes": false
+          },
+          {
+            "name": "link",
+            "changes": false
+          },
+          {
+            "name": "share",
+            "changes": true
+          }
+        ]
+      }
+    },
+    {
+      "method": "tool.call",
+      "params": {
+        "name": "search",
+        "args": {
+          "query": "q3 plan"
+        }
+      },
+      "answer": {
+        "text": "- Q3 plan (Google Doc, changed 2026-12-09): https://docs.google.com/document/d/D1/edit"
+      }
+    },
+    {
+      "method": "tool.call",
+      "params": {
+        "name": "link",
+        "args": {
+          "path": "Drive/a.md"
+        }
+      },
+      "answer": {
+        "text": "Drive/a.md opens at https://drive.google.com/file/d/A1/view\n- nst@example.com: owner\n- ana@example.com: can edit\n- Anyone with the link: can view"
+      }
+    },
+    {
+      "method": "tool.preview",
+      "params": {
+        "name": "share",
+        "args": {
+          "path": "Drive/a.md",
+          "email": "ana@example.com",
+          "role": "writer"
+        }
+      },
+      "answer": {
+        "text": "Share Drive/a.md with ana@example.com (can edit)"
+      }
+    },
+    {
+      "method": "tool.call",
+      "params": {
+        "name": "share",
+        "args": {
+          "path": "Drive/a.md",
+          "email": "ana@example.com",
+          "role": "writer"
+        }
+      },
+      "answer": {
+        "text": "ana@example.com can edit Drive/a.md now."
+      }
+    },
+    {
+      "method": "tool.call",
+      "params": {
+        "name": "share",
+        "args": {
+          "path": "Elsewhere/x.md",
+          "email": "ana@example.com"
+        }
+      },
+      "error": "not_found"
+    },
+    {
+      "method": "auth.account",
+      "answer": {
+        "name": "nst@example.com"
+      }
+    }
+  ],
+  "after": {
+    "state": {
+      "account": "nst@example.com"
+    }
+  }
+}

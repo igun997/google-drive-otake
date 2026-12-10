@@ -1,0 +1,89 @@
+{
+  "name": "the folders of Drive to choose from, shared drives among them",
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/drives?pageSize=100&fields=drives(id,name)",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "drives": [
+            {
+              "id": "SD1",
+              "name": "Marketing"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27root%27%20in%20parents%20and%20trashed%20%3D%20false%20and%20mimeType%20%3D%20%27application%2Fvnd.google-apps.folder%27&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "S1",
+              "name": "Sub",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            },
+            {
+              "id": "S2",
+              "name": "Clients",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.browse",
+      "params": {},
+      "answer": {
+        "folders": [
+          {
+            "id": "root",
+            "name": "My Drive"
+          },
+          {
+            "id": "SD1",
+            "name": "Marketing"
+          }
+        ]
+      }
+    },
+    {
+      "method": "connector.browse",
+      "params": {
+        "parent": "root"
+      },
+      "answer": {
+        "folders": [
+          {
+            "id": "S1",
+            "name": "Sub"
+          },
+          {
+            "id": "S2",
+            "name": "Clients"
+          }
+        ]
+      }
+    }
+  ]
+}

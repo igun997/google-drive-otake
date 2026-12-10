@@ -1,0 +1,25 @@
+[package]
+name = "google-drive-otake"
+description = "Otake plugin: keeps a Google Drive folder and a workspace folder in step, both ways"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/igun997/google-drive-otake"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+otake-plugin-sdk = { git = "https://github.com/igun997/otake", branch = "main" }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+
+[lints.rust]
+# The SDK's `export!` writes `#[no_mangle]` functions, which `forbid` would refuse.
+unsafe_code = "deny"

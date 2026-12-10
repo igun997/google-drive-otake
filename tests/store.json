@@ -1,0 +1,277 @@
+{
+  "name": "a new file goes into a folder made for it; a changed one replaces what Otake saw, and nothing else",
+  "state": {
+    "tree:l1": {
+      "chunks": 0,
+      "folders": {
+        "": "F1"
+      }
+    }
+  },
+  "lent": {
+    "up": "hello drive"
+  },
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27F1%27%20in%20parents%20and%20trashed%20%3D%20false%20and%20mimeType%20%3D%20%27application%2Fvnd.google-apps.folder%27&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id",
+        "body": {
+          "name": "Reports",
+          "mimeType": "application/vnd.google-apps.folder",
+          "parents": [
+            "F1"
+          ]
+        },
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "body": {
+          "id": "R1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id%2Cmd5Checksum%2CmodifiedTime",
+        "body": {
+          "name": "q3.md",
+          "parents": [
+            "R1"
+          ]
+        },
+        "headers": {
+          "authorization": "Bearer test-token",
+          "x-upload-content-length": "11"
+        }
+      },
+      "response": {
+        "headers": {
+          "location": "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=U1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=U1",
+        "body": "hello drive"
+      },
+      "response": {
+        "body": {
+          "id": "N1",
+          "md5Checksum": "m9",
+          "modifiedTime": "2026-12-09T10:30:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m1",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "url": "https://www.googleapis.com/upload/drive/v3/files/A1?uploadType=resumable&supportsAllDrives=true&fields=id%2Cmd5Checksum%2CmodifiedTime",
+        "body": {}
+      },
+      "response": {
+        "headers": {
+          "location": "https://www.googleapis.com/upload/drive/v3/files/A1?uploadType=resumable&upload_id=U2"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "https://www.googleapis.com/upload/drive/v3/files/A1?uploadType=resumable&upload_id=U2",
+        "body": "hello drive"
+      },
+      "response": {
+        "body": {
+          "id": "A1",
+          "md5Checksum": "m7",
+          "modifiedTime": "2026-12-09T10:30:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m7",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m1",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z",
+          "trashed": true
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.store",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "upload": {
+          "path": "Reports/q3.md",
+          "from": "@up",
+          "size": 11
+        }
+      },
+      "answer": {
+        "id": "N1",
+        "version": "m9"
+      }
+    },
+    {
+      "method": "connector.store",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "upload": {
+          "path": "a.md",
+          "from": "@up",
+          "size": 11,
+          "id": "A1",
+          "base": "m1"
+        }
+      },
+      "answer": {
+        "id": "A1",
+        "version": "m7"
+      }
+    },
+    {
+      "method": "connector.store",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "upload": {
+          "path": "a.md",
+          "from": "@up",
+          "size": 11,
+          "id": "A1",
+          "base": "m1"
+        }
+      },
+      "error": "conflict"
+    },
+    {
+      "method": "connector.store",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "upload": {
+          "path": "a.md",
+          "from": "@up",
+          "size": 11,
+          "id": "A1",
+          "base": "m1"
+        }
+      },
+      "error": "conflict"
+    }
+  ],
+  "after": {
+    "state": {
+      "tree:l1": {
+        "folders": {
+          "": "F1",
+          "Reports": "R1"
+        }
+      }
+    }
+  }
+}

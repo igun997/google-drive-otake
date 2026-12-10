@@ -1,0 +1,183 @@
+{
+  "name": "a file deleted here goes to the trash of Drive, unless it changed there",
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m1",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?supportsAllDrives=true&fields=id",
+        "body": {
+          "trashed": true
+        },
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "body": {
+          "id": "A1"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m7",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "A1",
+          "name": "a.md",
+          "mimeType": "text/markdown",
+          "md5Checksum": "m1",
+          "sha256Checksum": "s1",
+          "size": "5",
+          "modifiedTime": "2026-12-01T08:00:00.000Z",
+          "trashed": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/A1?fields=id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "message": "File not found: A1.",
+            "errors": [
+              {
+                "reason": "notFound"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.remove",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A1",
+          "path": "a.md",
+          "version": "m1"
+        }
+      }
+    },
+    {
+      "method": "connector.remove",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A1",
+          "path": "a.md",
+          "version": "m1"
+        }
+      },
+      "error": "conflict"
+    },
+    {
+      "method": "connector.remove",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A1",
+          "path": "a.md",
+          "version": "m1"
+        }
+      }
+    },
+    {
+      "method": "connector.remove",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        },
+        "entry": {
+          "id": "A1",
+          "path": "a.md",
+          "version": "m1"
+        }
+      }
+    }
+  ]
+}

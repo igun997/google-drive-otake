@@ -1,0 +1,9 @@
+# Builds run on the remote instance, never on the laptop: `rcargo build`, `rcargo test`.
+instance = "vps"
+
+[sync]
+# .gitignore is already honoured.
+exclude = []
+
+[remote]
+forward_env = []

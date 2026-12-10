@@ -1,0 +1,306 @@
+{
+  "name": "a linked folder is read once, and again only after Drive says something changed",
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/changes/startPageToken?supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "startPageToken": "100"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27F1%27%20in%20parents%20and%20trashed%20%3D%20false&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "nextPageToken": "p2",
+          "files": [
+            {
+              "id": "S1",
+              "name": "Sub",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            },
+            {
+              "id": "A1",
+              "name": "a.md",
+              "mimeType": "text/markdown",
+              "md5Checksum": "m1",
+              "sha256Checksum": "s1",
+              "size": "5",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            },
+            {
+              "id": "A2",
+              "name": "a.md",
+              "mimeType": "text/markdown",
+              "md5Checksum": "m2",
+              "sha256Checksum": "s2",
+              "size": "5",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27F1%27%20in%20parents%20and%20trashed%20%3D%20false&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true&pageToken=p2",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "G1",
+              "name": "Survey",
+              "mimeType": "application/vnd.google-apps.form",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            },
+            {
+              "id": "D1",
+              "name": "Plan / Q3",
+              "mimeType": "application/vnd.google-apps.document",
+              "modifiedTime": "2026-12-09T10:30:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27S1%27%20in%20parents%20and%20trashed%20%3D%20false&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "B1",
+              "name": "b.pdf",
+              "mimeType": "application/pdf",
+              "md5Checksum": "m3",
+              "sha256Checksum": "s3",
+              "size": "2048",
+              "modifiedTime": "2026-12-09T10:30:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/changes?pageToken=100&pageSize=1&fields=newStartPageToken%2CnextPageToken%2Cchanges%28fileId%29&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "newStartPageToken": "100",
+          "changes": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/changes?pageToken=100&pageSize=1&fields=newStartPageToken%2CnextPageToken%2Cchanges%28fileId%29&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "newStartPageToken": "101",
+          "changes": [
+            {
+              "fileId": "A2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/changes/startPageToken?supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "startPageToken": "101"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27F1%27%20in%20parents%20and%20trashed%20%3D%20false&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "A1",
+              "name": "a.md",
+              "mimeType": "text/markdown",
+              "md5Checksum": "m1",
+              "sha256Checksum": "s1",
+              "size": "5",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.list",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        }
+      },
+      "answer": {
+        "entries": [
+          {
+            "id": "A1",
+            "path": "a.md",
+            "version": "m1",
+            "sha256": "s1",
+            "size": 5,
+            "modified": 1796112000000,
+            "read_only": false
+          },
+          {
+            "id": "A2",
+            "path": "a (2).md",
+            "version": "m2"
+          },
+          {
+            "id": "D1",
+            "path": "Plan - Q3.docx",
+            "version": "2026-12-09T10:30:00.000Z",
+            "sha256": null,
+            "read_only": true
+          },
+          {
+            "id": "B1",
+            "path": "Sub/b.pdf",
+            "version": "m3",
+            "size": 2048
+          }
+        ]
+      }
+    },
+    {
+      "method": "connector.list",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        }
+      },
+      "answer": {
+        "entries": [
+          {
+            "path": "a.md"
+          },
+          {
+            "path": "a (2).md"
+          },
+          {
+            "path": "Plan - Q3.docx"
+          },
+          {
+            "path": "Sub/b.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "method": "connector.list",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        }
+      },
+      "answer": {
+        "entries": [
+          {
+            "path": "a.md"
+          }
+        ]
+      }
+    }
+  ],
+  "after": {
+    "state": {
+      "cursor:l1": "101",
+      "tree:l1": {
+        "chunks": 1,
+        "folders": {
+          "": "F1"
+        }
+      },
+      "links": [
+        {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "F1",
+            "name": "Team"
+          }
+        }
+      ]
+    }
+  }
+}

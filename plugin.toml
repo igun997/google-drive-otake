@@ -1,0 +1,33 @@
+id = "google-drive"
+name = "Google Drive"
+version = "0.1.0"
+description = "Keeps a Google Drive folder and a workspace folder in step, both ways. Google Docs, Sheets and Slides come as Word, Excel and PowerPoint files."
+repository = "igun997/google-drive-otake"
+api = 1
+otake = ">=0.8.0"
+
+[permissions]
+network = ["www.googleapis.com", "oauth2.googleapis.com", "*.googleusercontent.com"]
+files = true
+
+[provides]
+connector = true
+tools = true
+views = true
+
+[auth.oauth]
+authorize = "https://accounts.google.com/o/oauth2/v2/auth"
+token = "https://oauth2.googleapis.com/token"
+revoke = "https://oauth2.googleapis.com/revoke"
+scopes = ["https://www.googleapis.com/auth/drive"]
+params = { access_type = "offline", prompt = "consent" }
+
+[[settings]]
+key = "client_id"
+label = "OAuth client id"
+hint = "Of an OAuth client you make in the Google Cloud console, with the Google Drive API switched on."
+
+[[settings]]
+key = "client_secret"
+label = "OAuth client secret"
+secret = true
