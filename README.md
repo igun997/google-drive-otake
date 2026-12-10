@@ -29,8 +29,8 @@ You bring your own Google OAuth client. That takes about five minutes, once per 
    test users, or publish the app. While the app is in testing Google ends every sign-in after
    7 days, so publish it once it works.
 3. Create an **OAuth client**:
-   - for Otake on a server: type **Web application**, with the redirect address Otake shows in
-     the plugin's settings (`https://your-otake/api/plugins/oauth/callback`);
+   - for Otake on a server: type **Web application**, with the redirect address Otake shows
+     beside the sign-in (`https://your-otake/api/plugins/oauth/callback`);
    - for the Otake app on your own machine: type **Desktop app**.
 4. In Otake open **Settings, Installed plugins**, install **Google Drive**, and paste the
    client id and the client secret into its settings.

@@ -30,8 +30,8 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "otake-plugin-sdk"
-version = "0.7.1"
-source = "git+https://github.com/igun997/otake?branch=main#b0148df1ebf333dd4b65727093d6644597796527"
+version = "0.8.0"
+source = "git+https://github.com/igun997/otake?tag=v0.8.0#777f867b4d310b389ff477f2e89a4531b63f2b63"
 dependencies = [
  "base64",
  "serde",

@@ -105,13 +105,15 @@ fn sharing_of(path: Option<&str>) -> Result<Rendered> {
     };
     let entry = match locate(path) {
         Ok(entry) => entry,
-        Err(_) => return Ok(Rendered {
-            title,
-            blocks: vec![text(
+        Err(_) => {
+            return Ok(Rendered {
+                title,
+                blocks: vec![text(
                 "This file is not in a folder linked to Google Drive, or has not been synced yet.",
             )],
-            ..Rendered::default()
-        }),
+                ..Rendered::default()
+            })
+        }
     };
     let (link, people) = sharing(&entry)?;
     Ok(Rendered {

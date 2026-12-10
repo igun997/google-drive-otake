@@ -11,7 +11,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-otake-plugin-sdk = { git = "https://github.com/igun997/otake", branch = "main" }
+otake-plugin-sdk = { git = "https://github.com/igun997/otake", tag = "v0.8.0" }
 serde = { version = "1", features = ["derive"] }
 
 [profile.release]
