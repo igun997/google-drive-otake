@@ -4,7 +4,9 @@ A plugin for [Otake](https://github.com/igun997/otake) that keeps a folder of a 
 folder of a workspace in step, both ways.
 
 - A file added, changed or deleted on one side is added, changed or deleted on the other. What
-  is deleted goes to the trash, in Drive and in Otake.
+  is deleted goes to the trash, in Drive and in Otake. A file of a shared folder that belongs to
+  somebody else cannot be put in the trash by you: it is taken out of the folder, as Google
+  Drive's own app does, and its owner keeps it.
 - A file renamed or moved on one side is renamed or moved on the other. In Drive it stays the
   same file: its link, its comments, its version history and who it is shared with (needs
   Otake 0.11.0; an older Otake removes the file and sends it again).

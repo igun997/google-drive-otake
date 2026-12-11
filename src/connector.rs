@@ -400,13 +400,32 @@ impl Connector for Drive {
             Err(gone) if gone.code == "not_found" => return Ok(()),
             Err(e) => return Err(e),
         }
+        let address = format!(
+            "{API}/files/{}?supportsAllDrives=true&fields=id",
+            encode(&entry.id)
+        );
+        let trashed = Request::new("PATCH", address.clone())
+            .auth()
+            .json(&json!({"trashed": true}))?
+            .send()?;
+        if trashed.ok() {
+            return Ok(());
+        }
+        if !drive::not_the_owner(trashed.status, &trashed.body) {
+            return Err(drive::failure(trashed.status, &trashed.body));
+        }
+        // Somebody else's file in a folder this account may edit: only its owner can put it
+        // in the trash. It is taken out of the folder instead, as Drive's own app does when
+        // such a file is removed: it is gone from the folder for everyone, and its owner
+        // keeps it.
+        let folders = drive::placed(&entry.id)?.parents;
+        if folders.is_empty() {
+            return Err(drive::failure(trashed.status, &trashed.body));
+        }
         drive::send(
             "PATCH",
-            format!(
-                "{API}/files/{}?supportsAllDrives=true&fields=id",
-                encode(&entry.id)
-            ),
-            &json!({"trashed": true}),
+            format!("{address}&removeParents={}", encode(&folders.join(","))),
+            &json!({}),
         )
         .map(drop)
     }

@@ -116,6 +116,12 @@ pub fn failure(status: u16, body: &[u8]) -> Error {
     }
 }
 
+/// Whether Google refused because the file belongs to somebody else.
+pub fn not_the_owner(status: u16, body: &[u8]) -> bool {
+    let said: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
+    status == 403 && said["error"]["errors"][0]["reason"] == "insufficientFilePermissions"
+}
+
 /// The JSON of an answer, or the failure it says.
 pub fn answered(response: &Response) -> Result<Value> {
     if !response.ok() {
