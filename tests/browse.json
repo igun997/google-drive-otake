@@ -1,5 +1,5 @@
 {
-  "name": "the folders of Drive to choose from, shared drives among them",
+  "name": "the folders of Drive to choose from: My Drive, what others shared, shared drives",
   "http": [
     {
       "request": {
@@ -48,6 +48,56 @@
           ]
         }
       }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=sharedWithMe%20%3D%20true%20and%20trashed%20%3D%20false%20and%20mimeType%20%3D%20%27application%2Fvnd.google-apps.folder%27&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "W1",
+              "name": "From Ana",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            },
+            {
+              "id": "W2",
+              "name": "Tender 2026",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files?q=%27W1%27%20in%20parents%20and%20trashed%20%3D%20false%20and%20mimeType%20%3D%20%27application%2Fvnd.google-apps.folder%27&fields=nextPageToken%2Cfiles%28id%2Cname%2CmimeType%2Cmd5Checksum%2Csha256Checksum%2Csize%2CmodifiedTime%2Ctrashed%29&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "files": [
+            {
+              "id": "W3",
+              "name": "Drafts",
+              "mimeType": "application/vnd.google-apps.folder",
+              "modifiedTime": "2026-12-01T08:00:00.000Z"
+            }
+          ]
+        }
+      }
     }
   ],
   "calls": [
@@ -59,6 +109,11 @@
           {
             "id": "root",
             "name": "My Drive"
+          },
+          {
+            "id": "shared-with-me",
+            "name": "Shared with me",
+            "container": true
           },
           {
             "id": "SD1",
@@ -84,6 +139,52 @@
           }
         ]
       }
+    },
+    {
+      "method": "connector.browse",
+      "params": {
+        "parent": "shared-with-me"
+      },
+      "answer": {
+        "folders": [
+          {
+            "id": "W1",
+            "name": "From Ana"
+          },
+          {
+            "id": "W2",
+            "name": "Tender 2026"
+          }
+        ]
+      }
+    },
+    {
+      "method": "connector.browse",
+      "params": {
+        "parent": "W1"
+      },
+      "answer": {
+        "folders": [
+          {
+            "id": "W3",
+            "name": "Drafts"
+          }
+        ]
+      }
+    },
+    {
+      "method": "connector.list",
+      "params": {
+        "link": {
+          "id": "l1",
+          "folder": "Drive",
+          "remote": {
+            "id": "shared-with-me",
+            "name": "Shared with me"
+          }
+        }
+      },
+      "error": "invalid"
     }
   ]
 }

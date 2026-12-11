@@ -11,8 +11,10 @@ folder of a workspace in step, both ways.
   They come one way: what you change in such a file here is not sent back.
 - Everything that arrives is read and indexed by Otake like any other file: notes, PDFs, Word
   and PowerPoint files, pictures, recordings.
-- The workspace's agent can search the Drive and see who a file is shared with. Sharing a file
-  is a change the agent proposes and a person applies.
+- The workspace's agent can search the Drive, see who a file is shared with, and sync the
+  linked folders when you ask it to. Sharing a file is a change the agent proposes and a person
+  applies. An MCP client gets the same tools: `google_drive_search`, `google_drive_link`,
+  `google_drive_share`, `google_drive_sync`.
 
 The plugin runs in Otake's sandbox. It reaches `www.googleapis.com`, `oauth2.googleapis.com`
 and `*.googleusercontent.com`, and the folders you link, and nothing else. Otake runs the
@@ -37,6 +39,11 @@ You bring your own Google OAuth client. That takes about five minutes, once per 
 5. In the workspace's **Settings, Plugins**, switch Google Drive on, choose **Sign in**, and
    then **Link a folder**: a folder of the workspace and a folder of the Drive.
 
+The folder of the Drive is chosen from **My Drive**, from **Shared with me** (what other people
+shared with the account), or from a shared drive. Or paste its link, as the browser shows it:
+`https://drive.google.com/drive/folders/…`. A sharing link and a shortcut to a folder work
+too. The account that is signed in has to be able to open the folder.
+
 The first sync fetches everything in the Drive folder and sends everything in the workspace
 folder. After that a sync runs a few seconds after a change in the workspace and every five
 minutes.
@@ -55,6 +62,10 @@ minutes.
 - A folder with more than 50,000 files is not linked. Link a smaller one.
 - Forms, sites and shortcuts have no file form and are left in Drive.
 - Two files of a Drive folder can share a name. Here the second one is `Name (2).ext`.
+- A folder someone shared with you syncs with the rights they gave. Shared to view only, what
+  you change here is refused by Google and shows as a failed file in the link's state.
+- The pasted link, the sync tool and the tools in MCP need Otake 0.9.0 or later. On an
+  earlier Otake, choose the folder from the list.
 
 ## For developers
 

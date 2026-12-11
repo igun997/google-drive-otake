@@ -219,36 +219,80 @@ fn folder_id(link: &Link, path: &str) -> Result<String> {
     Ok(id)
 }
 
+/// The place in the folder list that holds what other people shared with the account. Not a
+/// folder of Drive: it is opened and chosen from, never linked.
+const SHARED: &str = "shared-with-me";
+
 impl Connector for Drive {
     fn browse(&mut self, parent: Option<&str>) -> Result<Vec<RemoteFolder>> {
         let Some(parent) = parent else {
-            let mut top = vec![RemoteFolder {
-                id: "root".to_owned(),
-                name: "My Drive".to_owned(),
-            }];
+            let mut top = vec![
+                RemoteFolder::new("root", "My Drive"),
+                RemoteFolder::container(SHARED, "Shared with me"),
+            ];
             // Shared drives, for an account that has any.
             if let Ok(shared) = drive::get("/drives?pageSize=100&fields=drives(id,name)") {
                 for drive in shared["drives"].as_array().into_iter().flatten() {
                     if let (Some(id), Some(name)) = (drive["id"].as_str(), drive["name"].as_str()) {
-                        top.push(RemoteFolder {
-                            id: id.to_owned(),
-                            name: name.to_owned(),
-                        });
+                        top.push(RemoteFolder::new(id, name));
                     }
                 }
             }
             return Ok(top);
         };
-        Ok(drive::children(parent, true)?
+        let folders = if parent == SHARED {
+            drive::shared_folders()?
+        } else {
+            drive::children(parent, true)?
+        };
+        Ok(folders
             .into_iter()
-            .map(|folder| RemoteFolder {
-                id: folder.id,
-                name: folder.name,
-            })
+            .map(|folder| RemoteFolder::new(folder.id, folder.name))
             .collect())
     }
 
+    fn find(&mut self, address: &str) -> Result<RemoteFolder> {
+        let id = drive::folder_id_of(address).ok_or_else(|| {
+            Error::invalid(
+                "This is not a link to a Google Drive folder. Open the folder in Google Drive and paste the address the browser shows: it starts with https://drive.google.com/drive/folders/",
+            )
+        })?;
+        let closed = |e: Error| {
+            if e.code == "not_found" {
+                Error::not_found(
+                    "Google Drive shows no such folder to the account that is signed in. Ask for the folder to be shared with that account, or sign in with the one that has it.",
+                )
+            } else {
+                e
+            }
+        };
+        let (mut id, mut name, mut kind, mut trashed, target) =
+            drive::named(&id).map_err(closed)?;
+        // A shortcut to a folder stands for the folder.
+        if kind == drive::SHORTCUT {
+            let target = target
+                .ok_or_else(|| Error::invalid(format!("The shortcut {name} points nowhere.")))?;
+            (id, name, kind, trashed, _) = drive::named(&target).map_err(closed)?;
+        }
+        if kind != drive::FOLDER {
+            return Err(Error::invalid(format!(
+                "{name} is a file, not a folder. Paste the link of the folder it is in."
+            )));
+        }
+        if trashed {
+            return Err(Error::invalid(format!(
+                "{name} is in the trash of Google Drive."
+            )));
+        }
+        Ok(RemoteFolder::new(id, name))
+    }
+
     fn list(&mut self, link: &Link) -> Result<Vec<Entry>> {
+        if link.remote.id == SHARED {
+            return Err(Error::invalid(
+                "Shared with me is not a folder. Open it and choose a folder in it.",
+            ));
+        }
         remember(link)?;
         let mark = key("cursor", &link.id);
         if let Some(token) = state::get::<String>(&mark)? {
@@ -389,5 +433,40 @@ mod tests {
         assert_eq!(unique("notes.md".to_owned(), &mut used), "notes (3).md");
         assert_eq!(unique("README".to_owned(), &mut used), "README");
         assert_eq!(unique("README".to_owned(), &mut used), "README (2)");
+    }
+
+    #[test]
+    fn an_address_of_a_folder_gives_its_id() {
+        let id = "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU";
+        for address in [
+            "https://drive.google.com/drive/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "https://drive.google.com/drive/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU?usp=sharing",
+            "https://drive.google.com/drive/u/1/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "https://drive.google.com/drive/mobile/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU#grid",
+            "https://drive.google.com/open?id=1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "https://drive.google.com/folderview?usp=sharing&id=1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "drive.google.com/drive/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "  1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU\n",
+        ] {
+            assert_eq!(
+                drive::folder_id_of(address).as_deref(),
+                Some(id),
+                "{address}"
+            );
+        }
+        assert_eq!(
+            drive::folder_id_of("https://drive.google.com/drive/my-drive").as_deref(),
+            Some("root")
+        );
+        for address in [
+            "",
+            "https://example.com/drive/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+            "https://drive.google.com/drive/shared-with-me",
+            "https://drive.google.com/drive/folders/",
+            "https://drive.google.com/drive/folders/has spaces in it",
+            "my folder",
+        ] {
+            assert_eq!(drive::folder_id_of(address), None, "{address}");
+        }
     }
 }

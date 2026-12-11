@@ -8,6 +8,7 @@ use serde::Deserialize;
 pub const API: &str = "https://www.googleapis.com/drive/v3";
 pub const UPLOAD: &str = "https://www.googleapis.com/upload/drive/v3";
 pub const FOLDER: &str = "application/vnd.google-apps.folder";
+pub const SHORTCUT: &str = "application/vnd.google-apps.shortcut";
 
 /// The fields of a file this plugin reads.
 pub const FILE_FIELDS: &str =
@@ -148,12 +149,25 @@ pub fn children(folder: &str, only_folders: bool) -> Result<Vec<File>> {
     if only_folders {
         query.push_str(&format!(" and mimeType = {}", quoted(FOLDER)));
     }
+    listed(&query)
+}
+
+/// The folders other people shared with the account, by name.
+pub fn shared_folders() -> Result<Vec<File>> {
+    listed(&format!(
+        "sharedWithMe = true and trashed = false and mimeType = {}",
+        quoted(FOLDER)
+    ))
+}
+
+/// Every file a search finds, page after page.
+fn listed(query: &str) -> Result<Vec<File>> {
     let mut files = Vec::new();
     let mut page: Option<String> = None;
     loop {
         let mut path = format!(
             "/files?q={}&fields={}&pageSize=1000&orderBy=name,createdTime&supportsAllDrives=true&includeItemsFromAllDrives=true",
-            encode(&query),
+            encode(query),
             encode(&format!("nextPageToken,files({FILE_FIELDS})")),
         );
         if let Some(token) = &page {
@@ -168,6 +182,63 @@ pub fn children(folder: &str, only_folders: bool) -> Result<Vec<File>> {
             None => return Ok(files),
         }
     }
+}
+
+/// What an id stands for, as far as choosing a folder needs it: `(id, name, type, in the
+/// trash, the id a shortcut points at)`.
+pub fn named(id: &str) -> Result<(String, String, String, bool, Option<String>)> {
+    let found = get(&format!(
+        "/files/{}?fields={}&supportsAllDrives=true",
+        encode(id),
+        encode("id,name,mimeType,trashed,shortcutDetails(targetId)")
+    ))?;
+    let text = |key: &str| found[key].as_str().unwrap_or_default().to_owned();
+    Ok((
+        text("id"),
+        text("name"),
+        text("mimeType"),
+        found["trashed"].as_bool().unwrap_or(false),
+        found["shortcutDetails"]["targetId"]
+            .as_str()
+            .map(str::to_owned),
+    ))
+}
+
+/// The id of the folder an address names: the address a browser shows for the folder, a
+/// sharing link, or the id alone. `None`: nothing of Google Drive, or no folder.
+pub fn folder_id_of(address: &str) -> Option<String> {
+    let is_id = |text: &str| {
+        text.len() >= 10
+            && text
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    };
+    let address = address.trim();
+    if is_id(address) || address == "root" {
+        return Some(address.to_owned());
+    }
+    let rest = address
+        .strip_prefix("https://")
+        .or_else(|| address.strip_prefix("http://"))
+        .unwrap_or(address);
+    let rest = rest.strip_prefix("drive.google.com/")?;
+    let rest = rest.split('#').next().unwrap_or(rest);
+    let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+    // drive/folders/<id>, drive/u/0/folders/<id>, drive/my-drive
+    let mut parts = path.split('/');
+    while let Some(part) = parts.next() {
+        match part {
+            "folders" => return parts.next().filter(|id| is_id(id)).map(str::to_owned),
+            "my-drive" => return Some("root".to_owned()),
+            _ => {}
+        }
+    }
+    // open?id=<id>, folderview?id=<id>
+    query
+        .split('&')
+        .find_map(|pair| pair.strip_prefix("id="))
+        .filter(|id| is_id(id))
+        .map(str::to_owned)
 }
 
 /// The mark from which later changes are counted.

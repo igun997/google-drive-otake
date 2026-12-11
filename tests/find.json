@@ -1,0 +1,179 @@
+{
+  "name": "a pasted link becomes the folder it names",
+  "http": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026",
+          "mimeType": "application/vnd.google-apps.folder",
+          "trashed": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026",
+          "mimeType": "application/vnd.google-apps.folder",
+          "trashed": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1shortcutToAFolder0000000000000000?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "1shortcutToAFolder0000000000000000",
+          "name": "Tender",
+          "mimeType": "application/vnd.google-apps.shortcut",
+          "trashed": false,
+          "shortcutDetails": {
+            "targetId": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026",
+          "mimeType": "application/vnd.google-apps.folder",
+          "trashed": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1closedToThisAccount00000000000000?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "message": "File not found: 1closedToThisAccount00000000000000",
+            "errors": [
+              {
+                "reason": "notFound"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files/1aSpreadsheetNotAFolder00000000000?fields=id%2Cname%2CmimeType%2Ctrashed%2CshortcutDetails%28targetId%29&supportsAllDrives=true",
+        "headers": {
+          "authorization": "Bearer test-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "1aSpreadsheetNotAFolder00000000000",
+          "name": "Budget",
+          "mimeType": "application/vnd.google-apps.spreadsheet",
+          "trashed": false
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "https://drive.google.com/drive/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU"
+      },
+      "answer": {
+        "folder": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026"
+        }
+      }
+    },
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "https://drive.google.com/drive/u/0/folders/1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU?usp=sharing"
+      },
+      "answer": {
+        "folder": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026"
+        }
+      }
+    },
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "1shortcutToAFolder0000000000000000"
+      },
+      "answer": {
+        "folder": {
+          "id": "1C727nf44ktZ5B6KnS3nn5lbgV0DBczUU",
+          "name": "Tender 2026"
+        }
+      }
+    },
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "https://drive.google.com/open?id=1closedToThisAccount00000000000000"
+      },
+      "error": "not_found"
+    },
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "https://drive.google.com/drive/folders/1aSpreadsheetNotAFolder00000000000"
+      },
+      "error": "invalid"
+    },
+    {
+      "method": "connector.find",
+      "params": {
+        "address": "https://example.com/somewhere"
+      },
+      "error": "invalid"
+    }
+  ]
+}
