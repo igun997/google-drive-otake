@@ -28,6 +28,8 @@ pub struct File {
     pub modified_time: String,
     pub trashed: bool,
     pub web_view_link: Option<String>,
+    /// The folders it is in; read only where a file is moved.
+    pub parents: Vec<String>,
 }
 
 impl File {
@@ -139,6 +141,16 @@ pub fn file(id: &str) -> Result<File> {
         "/files/{}?fields={}&supportsAllDrives=true",
         encode(id),
         encode(FILE_FIELDS)
+    ))?;
+    serde_json::from_value(value).map_err(|e| Error::unavailable(e.to_string()))
+}
+
+/// One file's own fields and the folders it is in.
+pub fn placed(id: &str) -> Result<File> {
+    let value = get(&format!(
+        "/files/{}?fields={}&supportsAllDrives=true",
+        encode(id),
+        encode(&format!("{FILE_FIELDS},parents"))
     ))?;
     serde_json::from_value(value).map_err(|e| Error::unavailable(e.to_string()))
 }

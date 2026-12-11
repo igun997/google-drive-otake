@@ -410,6 +410,50 @@ impl Connector for Drive {
         )
         .map(drop)
     }
+
+    fn rename(&mut self, link: &Link, entry: &Entry, to: &str) -> Result<Stored> {
+        // An export has a name of ours (the document's, with an extension): it is not renamed
+        // from here.
+        if entry.read_only {
+            return Err(Error::invalid(format!(
+                "{} is a document Google keeps in its own form: rename it in Google Drive",
+                entry.path
+            )));
+        }
+        let now = drive::placed(&entry.id)?;
+        if now.trashed || now.version() != entry.version {
+            return Err(Error::conflict(format!(
+                "{} changed in Google Drive meanwhile",
+                entry.path
+            )));
+        }
+        let (folder, name) = split(to);
+        let mut address = format!(
+            "{API}/files/{}?supportsAllDrives=true&fields={}",
+            encode(&entry.id),
+            encode("id,md5Checksum,modifiedTime")
+        );
+        // Another folder: the file is put there and taken out of where it is. Its id, its
+        // address, its history and who it is shared with stay.
+        if folder != split(&entry.path).0 {
+            let into = folder_id(link, folder)?;
+            if !now.parents.contains(&into) {
+                address.push_str(&format!(
+                    "&addParents={}&removeParents={}",
+                    encode(&into),
+                    encode(&now.parents.join(","))
+                ));
+            }
+        }
+        let moved = drive::send("PATCH", address, &json!({"name": name}))?;
+        let file: drive::File = serde_json::from_value(moved).map_err(|e| {
+            Error::unavailable(format!("Google Drive answered something else: {e}"))
+        })?;
+        Ok(Stored {
+            version: file.version(),
+            id: file.id,
+        })
+    }
 }
 
 #[cfg(test)]

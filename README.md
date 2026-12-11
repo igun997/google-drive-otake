@@ -5,6 +5,9 @@ folder of a workspace in step, both ways.
 
 - A file added, changed or deleted on one side is added, changed or deleted on the other. What
   is deleted goes to the trash, in Drive and in Otake.
+- A file renamed or moved on one side is renamed or moved on the other. In Drive it stays the
+  same file: its link, its comments, its version history and who it is shared with (needs
+  Otake 0.11.0; an older Otake removes the file and sends it again).
 - A file changed on both sides keeps both versions: Drive's is saved beside yours as
   `Name (conflict Google Drive 2026-12-10 140500).ext`.
 - Google Docs, Sheets and Slides come as Word, Excel and PowerPoint files (drawings as PDF).

@@ -10,7 +10,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "google-drive-otake"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "otake-plugin-sdk",
  "serde",
@@ -30,8 +30,8 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "otake-plugin-sdk"
-version = "0.9.0"
-source = "git+https://github.com/igun997/otake?tag=v0.9.0#ed1990cbcee2cf2902e754d7254260b27ba5c443"
+version = "0.11.0"
+source = "git+https://github.com/igun997/otake?tag=v0.11.0#d11924dbd66c3bfb883ffec0a85750e31df5b311"
 dependencies = [
  "base64",
  "serde",

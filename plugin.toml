@@ -1,6 +1,6 @@
 id = "google-drive"
 name = "Google Drive"
-version = "0.1.1"
+version = "0.2.0"
 description = "Keeps a Google Drive folder and a workspace folder in step, both ways. Google Docs, Sheets and Slides come as Word, Excel and PowerPoint files."
 repository = "igun997/google-drive-otake"
 api = 1
