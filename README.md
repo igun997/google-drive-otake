@@ -39,7 +39,7 @@ You bring your own Google OAuth client. That takes about five minutes, once per 
    - for Otake on a server: type **Web application**, with the redirect address Otake shows
      beside the sign-in (`https://your-otake/api/plugins/oauth/callback`);
    - for the Otake app on your own machine: type **Desktop app**.
-4. In Otake open **Settings, Installed plugins**, install **Google Drive**, and paste the
+4. In Otake open **Settings, Plugin marketplace**, install **Google Drive**, and paste the
    client id and the client secret into its settings.
 5. In the workspace's **Settings, Plugins**, switch Google Drive on, choose **Sign in**, and
    then **Link a folder**: a folder of the workspace and a folder of the Drive.
